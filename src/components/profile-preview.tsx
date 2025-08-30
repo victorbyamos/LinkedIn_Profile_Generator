@@ -43,35 +43,30 @@ export function ProfilePreview({ profile, onRegenerate, isRegenerating }: Profil
     const currentYear = new Date().getFullYear();
     const lines = text.split('\n');
     
-    const processedLines = lines.map(line => {
+    return lines.map((line, index, arr) => {
       const yearMatches = line.match(/\b(19|20)\d{2}\b/g);
-      let graduationWord = "Graduated: ";
       let processedLine = line;
 
       if (yearMatches) {
         const lastYear = parseInt(yearMatches[yearMatches.length - 1], 10);
         if (currentYear - lastYear > 10) {
-          graduationWord = "";
-          // Remove all years from the line if the latest is too old
+          // If graduation is more than 10 years ago, remove all years and "Graduated:" text
           processedLine = line.replace(/\b(19|20)\d{2}\b/g, '');
+        } else {
+           processedLine = `Graduated: ${line}`;
         }
-      } else {
-        // if no year is found, don't add "Graduated:"
-        graduationWord = "";
       }
       
       // Clean up dangling separators or extra spaces
       processedLine = processedLine.replace(/\| \s*\|/g, '|').replace(/\|\s*$/, '').trim();
 
-      return graduationWord + processedLine;
+      return (
+        <span key={index}>
+          {processedLine}
+          {index < arr.length - 1 && <br />}
+        </span>
+      );
     });
-
-    return processedLines.map((line, index, arr) => (
-      <span key={index}>
-        {line}
-        {index < arr.length - 1 && <br />}
-      </span>
-    ));
   };
   
   const contactParts = profile.contactDetails.split('|').map(p => p.trim());
