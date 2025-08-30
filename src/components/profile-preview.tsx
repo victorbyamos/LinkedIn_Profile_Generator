@@ -37,6 +37,29 @@ export function ProfilePreview({ profile, onRegenerate, isRegenerating }: Profil
       </span>
     ));
   };
+
+  const formatEducationText = (text: string) => {
+    const currentYear = new Date().getFullYear();
+    const lines = text.split('\n');
+    
+    const processedLines = lines.map(line => {
+      // Regex to find 4-digit years (like 2014 or 1999)
+      return line.replace(/\b(19|20)\d{2}\b/g, (yearStr) => {
+        const year = parseInt(yearStr, 10);
+        if (currentYear - year > 10) {
+          return ''; // Remove the year if it's more than 10 years ago
+        }
+        return yearStr; // Keep the year
+      }).replace(/\| \s*\|/g, '|').replace(/\|\s*$/, ''); // Clean up dangling separators
+    });
+
+    return processedLines.map((line, index, arr) => (
+      <span key={index}>
+        {line}
+        {index < arr.length - 1 && <br />}
+      </span>
+    ));
+  };
   
   const contactParts = profile.contactDetails.split('|').map(p => p.trim());
 
@@ -44,7 +67,7 @@ export function ProfilePreview({ profile, onRegenerate, isRegenerating }: Profil
     <Card className="overflow-hidden shadow-lg">
       <CardHeader className="relative p-0 h-28 bg-muted">
         <Image
-          src="https://placehold.co/800x200.png"
+          src="https://picsum.photos/800/200"
           alt="Profile Banner"
           data-ai-hint="abstract banner"
           fill
@@ -62,7 +85,7 @@ export function ProfilePreview({ profile, onRegenerate, isRegenerating }: Profil
         <div className="relative -mt-14">
           <div className="h-28 w-28 rounded-full border-4 border-card bg-card overflow-hidden">
             <Image
-              src="https://placehold.co/128x128.png"
+              src="https://picsum.photos/128/128"
               alt={profile.name}
               data-ai-hint="professional headshot"
               width={128}
@@ -108,7 +131,7 @@ export function ProfilePreview({ profile, onRegenerate, isRegenerating }: Profil
              <Section 
               title="Education"
               icon={<GraduationCap className="text-primary"/>}
-              content={formatText(profile.education)}
+              content={formatEducationText(profile.education)}
               textToCopy={profile.education}
             />
           )}

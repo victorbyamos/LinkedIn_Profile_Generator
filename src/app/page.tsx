@@ -20,7 +20,8 @@ const initialProfile: Profile = {
 - Wrote unit and integration tests to ensure code quality and reliability.`,
   education: `B.S. in Computer Science | University of Technology | 2020 - 2024
 - GPA: 3.8/4.0
-- Relevant Coursework: Data Structures, Algorithms, Web Development, Database Systems.`,
+- Relevant Coursework: Data Structures, Algorithms, Web Development, Database Systems.
+Master of Business Administration | University of Business | 2008 - 2010`,
   skills: ['JavaScript', 'TypeScript', 'React', 'Node.js', 'Express', 'MongoDB', 'SQL', 'Git', 'Docker'],
   industry: 'Information Technology and Services',
 };
@@ -34,7 +35,13 @@ export default function Home() {
   const handleRegenerateProfile = async () => {
     setIsRegenerating(true);
     try {
-      const result = await regenerateProfile(profile);
+      const result = await regenerateProfile({
+        name: profile.name,
+        education: profile.education,
+        workExperience: profile.workExperience,
+        skills: profile.skills,
+        industry: profile.industry
+      });
       setProfile(prev => ({
         ...prev,
         headline: result.headline,
