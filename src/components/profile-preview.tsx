@@ -49,11 +49,11 @@ export function ProfilePreview({ profile, onRegenerate, isRegenerating }: Profil
 
       if (yearMatches) {
         const lastYear = parseInt(yearMatches[yearMatches.length - 1], 10);
-        if (currentYear - lastYear > 10) {
+        if (currentYear - lastYear <= 10) {
+           processedLine = `Graduated: ${line}`;
+        } else {
           // If graduation is more than 10 years ago, remove all years and "Graduated:" text
           processedLine = line.replace(/\b(19|20)\d{2}\b/g, '');
-        } else {
-           processedLine = `Graduated: ${line}`;
         }
       }
       
