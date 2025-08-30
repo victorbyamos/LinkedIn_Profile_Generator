@@ -44,22 +44,28 @@ export function ProfilePreview({ profile, onRegenerate, isRegenerating }: Profil
     const lines = text.split('\n');
 
     return lines.map((line, index) => {
-      const yearMatches = line.match(/\b(19|20)\d{2}\b/g);
-      let processedLine = line;
+      // Clean up the line first by removing any existing "Graduated:" prefix
+      const cleanedLine = line.replace(/Graduated:\s*/i, '').trim();
 
-      if (yearMatches) {
-        const lastYear = parseInt(yearMatches[yearMatches.length - 1], 10);
-        if (currentYear - lastYear <= 10) {
-          // Recent graduation: Prepend "Graduated: "
-          processedLine = `Graduated: ${line}`;
-        } else {
-          // Old graduation: Remove all years and don't add a prefix.
-          processedLine = line.replace(/\b(19|20)\d{2}\b/g, '');
-        }
+      // Find all 4-digit numbers that look like years in the cleaned line
+      const yearMatches = cleanedLine.match(/\b(19|20)\d{2}\b/g);
+
+      if (!yearMatches || yearMatches.length === 0) {
+        // No year found, return the cleaned line as is.
+        return <span key={index}>{cleanedLine}{index < lines.length - 1 && <br />}</span>;
       }
 
-      // Clean up any dangling characters or extra spaces that might result from removing years.
-      processedLine = processedLine.replace(/\| \s*\|/g, '|').replace(/[|,\-\s]+$/, '').trim();
+      // Assume the last found year is the relevant one
+      const lastYear = parseInt(yearMatches[yearMatches.length - 1], 10);
+      let processedLine = cleanedLine;
+
+      if (currentYear - lastYear <= 10) {
+        // Recent graduation: Prepend "Graduated: "
+        processedLine = `Graduated: ${cleanedLine}`;
+      } else {
+        // Old graduation: Remove all years from the line.
+        processedLine = cleanedLine.replace(/\b(19|20)\d{2}\b/g, '').replace(/[|,\-\s]+$/, '').trim();
+      }
 
       return (
         <span key={index}>
